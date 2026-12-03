@@ -92,6 +92,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_servers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_servers : (
         contains(["2.0", "12.0"], v.version)
       )
     ])
@@ -132,6 +140,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_servers : (
+        v.connection_policy == null || (contains(["Default", "Proxy", "Redirect"], v.connection_policy))
+      )
+    ])
+    error_message = "must be one of: Default, Proxy, Redirect"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_servers : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_servers : (
         v.minimum_tls_version == null || (contains(["1.2"], v.minimum_tls_version))
       )
     ])
@@ -145,6 +169,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
